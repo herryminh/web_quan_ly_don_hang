@@ -1,0 +1,107 @@
+<div class="container mt-4">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-primary">
+            <tr>
+                
+                <th></th>
+                <th>Khách hàng</th>
+                <th>Địa chỉ</th>
+                <th>Danh sách thuốc</th>
+                <th>Số lượng</th>
+                <th>Giá</th>
+                <th>Tổng số tiền</th>
+                <th>In</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each bills}}
+                <tr>
+                    <td><a href="" class="btn btn-danger" data-bs-toggle="modal" data-id="{{this._id}}" data-bs-target="#delete-course-modal">Xóa</a></td>
+                    <td>{{this.pharmacyName}}</td>
+                    <td>{{this.pharmacyAddress}}</td>
+
+                   <!-- Danh sách thuốc -->
+                    <td>
+                        {{#each this.products}}
+                            <span class="fst-italic text-muted">{{this.name}}</span><br>
+                        {{/each}}
+                        {{#each this.giftProducts}}
+                            <span class=" text-success">{{this.name}} (S/P tặng thêm)</span><br>
+                        {{/each}}
+                    </td>
+
+                    <!-- Số lượng -->
+                    <td>
+                        {{#each this.products}}
+                            <span class="fst-italic text-muted">{{this.quantity}} /hộp</span><br>     
+                        {{/each}}
+                        {{#each this.giftProducts}}
+                            <span class="text-success">{{this.quantity}}/Hộp</span><br>
+                        {{/each}}
+                    </td>
+
+                    <!-- Giá -->
+                    <td>
+                        {{#each this.products}}
+                            <span class="fst-italic text-muted">{{this.price}}.đồng</span><br>
+                        {{/each}}
+                    </td>
+                    <td class="fst-italic ">{{this.totalAmount}}.đồng</td>
+                    
+                    <td>
+                        <a href="/bill/{{this._id}}/pdf" class="btn btn-sm btn-primary">➜</a>
+                    </td>
+                    
+                </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>
+<div class="modal fade" id="delete-course-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Xóa Hóa Đơn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa hóa đơn này không?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="btn-delete-course">Xóa vĩnh viễn</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{!-- delete --}}
+<form name="delete-course-form" method="POST">
+</form>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- Khai báo các phần tử DOM ---
+        const deleteModal = document.getElementById('delete-course-modal');
+        const deleteForm = document.forms['delete-course-form'];
+        const btnDeleteCourse = document.getElementById('btn-delete-course');
+        var billId; // Biến để lưu ID của hóa đơn
+
+        // Lắng nghe sự kiện khi modal được hiển thị
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            // Lấy nút "Xóa" đã click để mở modal
+            const button = event.relatedTarget; 
+            
+            // Lấy ID hóa đơn từ thuộc tính data-id của nút đó
+            billId = button.getAttribute('data-id');
+        });
+
+        // Lắng nghe sự kiện khi nút "Xóa vĩnh viễn" trong modal được click
+        btnDeleteCourse.addEventListener('click', () => {
+            // Đặt action của form ẩn để gửi yêu cầu xóa tới server
+            // Ví dụ: '/bill/6895adb4e6ab84d85d6b760d?_method=DELETE'
+            deleteForm.action = `/bill/${billId}?_method=DELETE`;
+            
+            // Gửi form
+            deleteForm.submit();
+        });
+    });
+</script>

@@ -1,0 +1,346 @@
+<style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+        }
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 0 -35px;
+            padding: 15mm;
+            box-sizing: border-box;
+            background-color: #fff;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .company-info {
+            font-size: 12px;
+            width: 60%;
+        }
+        .invoice-info {
+            font-size: 12px;
+            text-align: right;
+            width: 40%;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0 20px 0;
+        }
+        .customer-info {
+            margin-bottom: 20px;
+        }
+        .customer-info p {
+            margin: 5px 0;
+        }
+        .customer-info .phone-info {
+            text-align: right;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            table-layout: fixed;
+            overflow-x: hidden; /* Ngăn bảng bị tràn ngang */
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: left;
+            word-wrap: break-word;
+        }
+        th {
+            background-color: #f2f2f2;
+            text-align: center;
+        }
+        .item-table th:nth-child(1) { width: 10%; }
+        .item-table th:nth-child(2) { width: 30%; }
+        .item-table th:nth-child(3) { width: 10%; }
+        .item-table th:nth-child(4) { width: 15%; }
+        .item-table th:nth-child(5) { width: 25%; }
+        .item-table th:nth-child(6) { width: 10%; }
+        
+        .summary-wrapper {
+            overflow: hidden;
+            width: 100%;
+        }
+        .summary-table {
+            width: 50%;
+            float: right;
+            border: 1px solid #000;
+        }
+        .summary-table td {
+            border: none;
+            padding: 4px 8px;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+        }
+        .footer .signatures {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+        }
+        .signatures div {
+            width: 30%;
+        }
+        .signatures p {
+            margin: 0;
+        }
+        
+        @media print {
+            html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                box-sizing: border-box;
+            }
+            .a4-page {
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                padding: 10mm;
+                border: none;
+                box-shadow: none;
+            }
+            button {
+                display: none;
+            }
+        }
+    </style>
+<body>
+
+<button onclick="generatePDF()" style="display: block; margin: 20px auto;">In Hóa đơn</button>
+
+<div class="a4-page" id="invoice-container">
+    <div class="header">
+        <div class="company-info">
+            <strong>Công ty TNHH Nghiên Cứu Y Học Việt Pháp</strong><br>
+            Thôn 1, Xã Song Phương, Huyện Hoài Đức, Thành Phố Hà Nội, Việt Nam<br>
+            Tel: 084.9998.666
+        </div>
+        <div class="invoice-info">
+            SỐ PHIẾU: DMN0825/0360<br>
+            NGÀY: <span id="invoice-date"></span>
+        </div>
+    </div>
+
+    <div class="title">PHIẾU XUẤT KHO</div>
+
+    <div class="customer-info">
+        <p><strong>Tên khách hàng:</strong> {{bill.pharmacyName}}</p>
+        <p><strong>Địa chỉ:</strong> {{bill.pharmacyAddress}}</p>
+        <div style="display: flex; justify-content: space-between;">
+            <p style="margin: 0;"><strong>Diễn giải:</strong> </p>
+            <p class="phone-info" style="margin: 0;"><strong>Điện thoại:</strong> {{bill.phone}}</p>
+        </div>
+    </div>
+
+    <table class="item-table">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Tên hàng</th>
+                <th>Số lượng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+                <th>Tiền CK</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each bill.products}}
+            <tr>
+                <td style="text-align: center;">{{sum @index 1}}</td>
+                <td>{{this.name}}</td>
+                <td style="text-align: right;">{{this.quantity}}</td>
+                <td style="text-align: right;">{{this.price}}</td>
+                <td  style="text-align: right;">{{this.total}}</td>
+                <td style="text-align: right;">{{this.discount}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+        <tbody>
+            {{#each bill.giftProducts}}
+            <tr>
+                <td style="text-align: center;"></td>
+                <td>{{this.name}} (sản phẩm tặng thêm)</td>
+                <td style="text-align: right;">{{this.quantity}}</td>
+                <td style="text-align: right;">{{this.price}}</td>
+                <td style="text-align: right;">{{this.total}}</td>
+                <td style="text-align: right;">{{this.discount}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+         <tbody>
+            
+            <tr>
+                <td style="text-align: center;">➜</td>
+                <td  class="fw-bold text-uppercase border-top ">tổng cộng </td>
+                <td style="text-align: right;"></td>
+                <td style="text-align: right;"></td>
+                <td style="text-align: right;">{{bill.totalAmount}} đồng</td>
+                <td style="text-align: right;"></td>
+            </tr>
+            
+        </tbody>
+    </table>
+
+    <div class="summary-wrapper">
+        <table class="summary-table">
+            <tbody>
+                <tr>
+                    <td>Tổng cộng:</td>
+                    <td style="text-align: right;">{{bill.totalAmount}}</td>
+                </tr>
+                <tr>
+                    <td>Chiết khấu:</td>
+                    <td style="text-align: right;">0</td>
+                </tr>
+                <tr>
+                    <td>Thuế 5%:</td>
+                    <td style="text-align: right;">0</td>
+                </tr>
+                <tr>
+                    <td>Thuế 8%:</td>
+                    <td style="text-align: right;">0</td>
+                </tr>
+                <tr>
+                    <td>Thuế 10%:</td>
+                    <td style="text-align: right;">0</td>
+                </tr>
+                <tr>
+                    <td><strong>Tổng tiền thanh toán:</strong></td>
+                    <td style="text-align: right;">
+                        <strong id="total-amount">{{bill.totalAmount}} đồng</strong>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p style="clear: both; margin-top: 20px;">
+        <strong>Bằng chữ:</strong> <span id="amount-in-words"></span>
+    </p>
+    <p>Ghi chú: Mọi thắc mắc, thiếu hàng chỉ giải quyết trong vòng 2 ngày, nếu quá thời gian trên công ty không giải quyết./</p>
+
+    <div class="footer">
+        <div class="signatures">
+            <div>
+                <p><strong>Người lập phiếu</strong></p>
+                <p>(Ký, họ tên)</p>
+            </div>
+            <div>
+                <p><strong>Người nhận hàng</strong></p>
+                <p>(Ký, họ tên)</p>
+            </div>
+            <div>
+                <p><strong>Thủ kho</strong></p>
+                <p>(Ký, họ tên)</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function numberToWords(num) {
+        const units = ['','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+        const tens = ['','mười','hai mươi','ba mươi','bốn mươi','năm mươi','sáu mươi','bảy mươi','tám mươi','chín mươi'];
+        const scales = ['','nghìn','triệu','tỷ'];
+
+        if (num === 0) return 'không';
+
+        let words = [];
+        let scaleIndex = 0;
+
+        while (num > 0) {
+            let chunk = num % 1000;
+            if (chunk) {
+                let chunkWords = [];
+                let hundred = Math.floor(chunk / 100);
+                let ten = Math.floor((chunk % 100) / 10);
+                let unit = chunk % 10;
+
+                if (hundred) {
+                    chunkWords.push(units[hundred], 'trăm');
+                }
+                if (ten > 1) {
+                    chunkWords.push(tens[ten]);
+                    if (unit) chunkWords.push(units[unit]);
+                } else if (ten === 1) {
+                    chunkWords.push('mười');
+                    if (unit) chunkWords.push(units[unit]);
+                } else if (unit) {
+                    chunkWords.push(units[unit]);
+                }
+                
+                let scale = scales[scaleIndex];
+                if (scale) chunkWords.push(scale);
+
+                words.unshift(chunkWords.join(' '));
+            }
+            num = Math.floor(num / 1000);
+            scaleIndex++;
+        }
+
+        return words.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        let totalText = document.getElementById('total-amount').innerText;
+        let number = parseInt(totalText.replace(/[^\d]/g, ''), 10);
+        document.getElementById('total-amount').innerText = number.toLocaleString('vi-VN') + ' đồng';
+        document.getElementById('amount-in-words').innerText = numberToWords(number) + ' đồng/.';
+
+        const dateElement = document.getElementById('invoice-date');
+        const today = new Date();
+        const day = String(today.getDate()).padStart(2, '0');
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const year = today.getFullYear();
+        dateElement.textContent = `${day}/${month}/${year}`;
+    });
+
+    function generatePDF() {
+        const element = document.getElementById('invoice-container');
+        
+        const options = {
+            margin: 10,
+            filename: 'hoa_don_san_pham.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Chức năng mới để xử lý trên iPhone
+        html2pdf().set(options).from(element).toPdf().get('pdf').then(function (pdf) {
+            // Lấy dữ liệu PDF dạng blob
+            const pdfBlob = pdf.output('blob');
+            
+            // Tạo một URL tạm thời cho blob
+            const url = URL.createObjectURL(pdfBlob);
+            
+            // Tạo một thẻ <a> ẩn để tải file
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = options.filename;
+            link.style.display = 'none';
+            
+            // Thêm link vào body và click tự động
+            document.body.appendChild(link);
+            link.click();
+            
+            // Xóa link và thu hồi URL
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        });
+    }
+</script>
